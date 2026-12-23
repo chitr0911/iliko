@@ -53,7 +53,7 @@ th{background:#2a2a3a;color:#ffeb3b}
 </div>
 <script>
 const c=document.getElementById('c'),ctx=c.getContext('2d'),menuM=document.getElementById('menuModal'),recM=document.getElementById('recModal'),lvlEl=document.getElementById('lvl-text'),objEl=document.getElementById('obj-text'),nickIn=document.getElementById('nickInput'),bgmSel=document.getElementById('bgmSelect'),startSel=document.getElementById('startSelect');
-let W,H,run=false,level=1,nick='',startTime=0,lvlTimer=0,p,monsters=[],items=[],hazards=[],walls=[],door,doorOpen=false,seqNeed=1,target=null,kp={},ac,bgmTimer=null,noteIdx=0,bannerMsg='',bannerTime=0;
+let W,H,run=false,level=1,nick='',startTime=0,lvlTimer=0,lastFrame=0,p,monsters=[],items=[],hazards=[],walls=[],door,doorOpen=false,seqNeed=1,target=null,kp={},ac,bgmTimer=null,noteIdx=0,bannerMsg='',bannerTime=0;
 nickIn.value=localStorage.getItem('iliko_last_nick')||'';
 startSel.onchange=()=>bgmSel.value=startSel.value;
 bgmSel.onchange=()=>{startSel.value=bgmSel.value;if(run)startBGM()};
@@ -63,7 +63,7 @@ function initAudio(){if(!ac)ac=new(AudioContext||webkitAudioContext)();if(ac.sta
 function beep(f,tp,dur,v=0.15){try{initAudio();const o=ac.createOscillator(),g=ac.createGain();o.type=tp;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}catch(e){}}
 function stopBGM(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}}
 function startBGM(){stopBGM();const m=bgmSel.value;if(m==='off')return;initAudio();if(m==='heartbeat')bgmTimer=setInterval(()=>{if(run){beep(60,'sine',.18,.26);setTimeout(()=>beep(50,'sine',.22,.2),180)}},920);else if(m==='wind')bgmTimer=setInterval(()=>{if(run)beep(75+Math.random()*35,'sawtooth',1.4,.045)},1100);else if(m==='musicbox'){const ns=[659,523,587,493,523,440,415,493];noteIdx=0;bgmTimer=setInterval(()=>{if(run){beep(ns[noteIdx%ns.length],'sine',.65,.11);noteIdx++}},650)}}
-function showBanner(msg){bannerMsg=msg;bannerTime=130}
+function showBanner(msg){bannerMsg=msg;bannerTime=140}
 function setupLevel(lvl){
   level=lvl;target=null;doorOpen=false;items=[];hazards=[];monsters=[];p={x:45,y:45,r:10,s:3.1};door={x:W-48,y:32,w:34,h:34};lvlEl.innerText=`Màn ${lvl}/5`;
   if(lvl===1){walls=[{x:W*.26,y:0,w:15,h:H*.5},{x:W*.56,y:H*.5,w:15,h:H*.5},{x:W*.26,y:H*.75,w:W*.3,h:15},{x:W*.56,y:H*.22,w:W*.28,h:15}];monsters=[{x:W-60,y:H-60,r:14,s:1.45}];items=[{x:W*.12,y:H*.85,ok:0},{x:W*.42,y:H*.14,ok:0},{x:W*.85,y:H*.65,ok:0}];objEl.innerText='🔑 Tìm 3 chìa khóa';showBanner('MÀN 1: TÌM 3 CHÌA KHÓA XANH')}
@@ -72,20 +72,195 @@ function setupLevel(lvl){
   else if(lvl===4){walls=[{x:W*.35,y:0,w:15,h:H*.42},{x:W*.65,y:H*.58,w:15,h:H*.42}];monsters=[{x:W-60,y:H-60,r:14,s:1.75}];doorOpen=true;for(let i=0;i<5;i++)hazards.push({x:W*.2+i*(W*.15),y:H*.5,r:9,vx:0,vy:(i%2===0?3.4:-3.4)});objEl.innerText='🔥 Né bão lửa tới cửa!';showBanner('MÀN 4: VƯỢT BÃO CẦU LỬA CHẠM CỬA XANH')}
   else if(lvl===5){walls=[{x:W*.28,y:H*.22,w:15,h:H*.56},{x:W*.7,y:H*.22,w:15,h:H*.56}];monsters=[{x:W-55,y:H-55,r:14,s:1.9},{x:55,y:H-55,r:14,s:1.7}];items=[{x:W*.14,y:H*.85,ok:0},{x:W*.5,y:H*.5,ok:0},{x:W*.85,y:H*.85,ok:0}];for(let i=0;i<3;i++)hazards.push({x:W*.5,y:H*.2+i*(H*.3),r:9,vx:(i%2===0?3.8:-3.8),vy:0});objEl.innerText='💎 Ngọc cuối: 0/3';showBanner('MÀN 5 (CUỐI): GOM 3 NGỌC & PHÁ ĐẢO!')}
 }
-function startNewGame(){const v=nickIn.value.trim();if(!v){alert('Vui lòng nhập Nickname của bạn trước khi chơi!');nickIn.focus();return}nick=v;localStorage.setItem('iliko_last_nick',nick);menuM.style.display='none';recM.style.display='none';startTime=Date.now();run=true;startBGM();setupLevel(1);requestAnimationFrame(loop)}
+function startNewGame(){const v=nickIn.value.trim();if(!v){alert('Vui lòng nhập Nickname của bạn trước khi chơi!');nickIn.focus();return}nick=v;localStorage.setItem('iliko_last_nick',nick);menuM.style.display='none';recM.style.display='none';startTime=Date.now();lastFrame=performance.now();run=true;startBGM();setupLevel(1);requestAnimationFrame(loop)}
 function saveRecord(maxLvl){const sec=((Date.now()-startTime)/1000).toFixed(1);let r=JSON.parse(localStorage.getItem('iliko_records')||'[]');r.push({nick:nick,lvl:maxLvl,time:parseFloat(sec)});r.sort((a,b)=>b.lvl-a.lvl||a.time-b.time);localStorage.setItem('iliko_records',JSON.stringify(r.slice(0,8)))}
 function openRecords(){const tb=document.getElementById('recBody');tb.innerHTML='';const r=JSON.parse(localStorage.getItem('iliko_records')||'[]');if(!r.length)tb.innerHTML='<tr><td colspan="4">Chưa có kỷ lục nào. Hãy là người đầu tiên!</td></tr>';else r.forEach((x,i)=>tb.innerHTML+=`<tr><td>#${i+1}</td><td>${x.nick}</td><td>Màn ${x.lvl}/5</td><td>${x.time}s</td></tr>`);recM.style.display='flex'}
 function closeRecords(){recM.style.display='none'}
-function finishGame(win){run=false;stopBGM();saveRecord(win?5:level);const s=((Date.now()-startTime)/1000).toFixed(1);document.getElementById('titleTxt').innerText=win?'🎉 PHÁ ĐẢO CẢ 5 MÀN!':'💀 BẠN ĐÃ BỊ HẠ GỤC!';document.getElementById('titleTxt').style.color=win?'#00e676':'#ff1744';document.getElementById('descTxt').innerHTML=win?`Chúc mừng <b>${nick}</b> đã vượt qua toàn bộ 5 thử thách trong <b>${s} giây</b>!`:`<b>${nick}</b> dừng chân tại <b>Màn ${level}/5</b> (${s}s). Thành tích đã lưu vào Bảng Kỷ Lục!`;menuM.style.display='flex'}
+function finishGame(win){run=false;stopBGM();beep(win?880:140,win?'sine':'sawtooth',win?.5:.6,.22);saveRecord(win?5:level);const s=((Date.now()-startTime)/1000).toFixed(1);document.getElementById('titleTxt').innerText=win?'🎉 PHÁ ĐẢO CẢ 5 MÀN!':'💀 BẠN ĐÃ BỊ HẠ GỤC!';document.getElementById('titleTxt').style.color=win?'#00e676':'#ff1744';document.getElementById('descTxt').innerHTML=win?`Chúc mừng <b>${nick}</b> đã vượt qua toàn bộ 5 thử thách trong <b>${s} giây</b>!`:`<b>${nick}</b> dừng chân tại <b>Màn ${level}/5</b> (${s}s). Thành tích đã lưu vào Bảng Kỷ Lục!`;menuM.style.display='flex'}
 onkeydown=e=>kp[e.key.toLowerCase()]=1;onkeyup=e=>kp[e.key.toLowerCase()]=0;
 function setT(e){const r=c.getBoundingClientRect(),pt=e.touches?e.touches[0]:e;target={x:pt.clientX-r.left,y:pt.clientY-r.top}}
 c.ontouchstart=e=>{e.preventDefault();setT(e)};c.ontouchmove=e=>{e.preventDefault();setT(e)};c.ontouchend=()=>target=null;
 c.onmousedown=setT;c.onmousemove=e=>{if(e.buttons)setT(e)};c.onmouseup=()=>target=null;
 function hit(nx,ny,r){if(nx-r<0||nx+r>W||ny-r<0||ny+r>H)return 1;for(let w of walls)if(nx+r>w.x&&nx-r<w.x+w.w&&ny+r>w.y&&ny-r<w.y+w.h)return 1;return 0}
-function loop(){
-  if(!run)return;let dx=0,dy=0;
-  if(kp['arrowup']||kp['w'])dy--;if(kp['arrowdown']||kp['s'])dy++;if(kp['arrowleft']||kp['a'])dx--;if(kp['arrowright']||kp['d'])dx++;
-  
+function loop(now){
+  if(!run)return;
+  const dt=Math.min((now-(lastFrame||now))/1000,0.05);
+  lastFrame=now;
+
+  // 1. Di chuyển người chơi
+  let dx=0,dy=0;
+  if(kp['arrowup']||kp['w'])dy--;
+  if(kp['arrowdown']||kp['s'])dy++;
+  if(kp['arrowleft']||kp['a'])dx--;
+  if(kp['arrowright']||kp['d'])dx++;
+
+  if(dx||dy){
+    const l=Math.hypot(dx,dy);
+    dx=(dx/l)*p.s; dy=(dy/l)*p.s;
+  }else if(target){
+    const tx=target.x-p.x, ty=target.y-p.y, l=Math.hypot(tx,ty);
+    if(l>4){dx=(tx/l)*p.s; dy=(ty/l)*p.s;}
+  }
+  if(!hit(p.x+dx,p.y,p.r))p.x+=dx;
+  if(!hit(p.x,p.y+dy,p.r))p.y+=dy;
+
+  // 2. Bộ đếm sinh tồn màn 2
+  if(level===2){
+    lvlTimer-=dt;
+    if(lvlTimer<=0){
+      beep(660,'sine',.25,.2);
+      setupLevel(3);
+      requestAnimationFrame(loop);
+      return;
+    }
+    objEl.innerText=`⏳ Sống sót: ${Math.ceil(lvlTimer)}s`;
+  }
+
+  // 3. Quái vật đuổi theo người chơi
+  for(let m of monsters){
+    const mx=p.x-m.x, my=p.y-m.y, l=Math.hypot(mx,my)||1;
+    const vx=(mx/l)*m.s, vy=(my/l)*m.s;
+    if(!hit(m.x+vx,m.y,m.r))m.x+=vx;
+    if(!hit(m.x,m.y+vy,m.r))m.y+=vy;
+    if(Math.hypot(p.x-m.x,p.y-m.y)<p.r+m.r-2){
+      finishGame(false);
+      return;
+    }
+  }
+
+  // 4. Bão cầu lửa (Màn 4 & 5)
+  for(let h of hazards){
+    h.x+=h.vx; h.y+=h.vy;
+    if(h.x-h.r<0||h.x+h.r>W)h.vx*=-1;
+    if(h.y-h.r<0||h.y+h.r>H)h.vy*=-1;
+    if(Math.hypot(p.x-h.x,p.y-h.y)<p.r+h.r-1){
+      finishGame(false);
+      return;
+    }
+  }
+
+  // 5. Nhặt vật phẩm
+  for(let it of items){
+    if(!it.ok && Math.hypot(p.x-it.x,p.y-it.y)<p.r+12){
+      if(level===3){
+        if(it.n===seqNeed){
+          it.ok=1; seqNeed++; beep(400+seqNeed*90,'sine',.18,.2);
+          if(seqNeed>items.length){
+            doorOpen=true;
+            objEl.innerText='🚪 Chạy tới cửa xanh!';
+            showBanner('ĐÃ MỞ CỬA! MAU CHẠY TỚI CỬA XANH');
+          }else{
+            objEl.innerText=`🔮 Ấn ký: ${seqNeed} → 4`;
+          }
+        }
+      }else{
+        it.ok=1; beep(580,'triangle',.16,.18);
+        const got=items.filter(x=>x.ok).length;
+        const icon=level===5?'💎 Ngọc cuối':'🔑 Chìa khóa';
+        if(got>=items.length){
+          doorOpen=true;
+          objEl.innerText='🚪 Cửa đã mở! Thoát ngay!';
+          showBanner('ĐỦ VẬT PHẨM! CHẠY TỚI CỬA XANH');
+        }else{
+          objEl.innerText=`${icon}: ${got}/${items.length}`;
+        }
+      }
+    }
+  }
+
+  // 6. Chạm cửa thoát hiểm
+  if(doorOpen && p.x+p.r>door.x && p.x-p.r<door.x+door.w && p.y+p.r>door.y && p.y-p.r<door.y+door.h){
+    beep(740,'sine',.25,.2);
+    if(level<5){
+      setupLevel(level+1);
+      requestAnimationFrame(loop);
+      return;
+    }else{
+      finishGame(true);
+      return;
+    }
+  }
+
+  // 7. Vẽ màn hình
+  ctx.clearRect(0,0,W,H);
+
+  // Tường
+  ctx.fillStyle='#4a4a60';
+  for(let w of walls)ctx.fillRect(w.x,w.y,w.w,w.h);
+
+  // Cửa thoát
+  ctx.fillStyle=doorOpen?'#00e676':'#555';
+  ctx.fillRect(door.x,door.y,door.w,door.h);
+  ctx.strokeStyle=doorOpen?'#b9f6ca':'#888';
+  ctx.lineWidth=2;
+  ctx.strokeRect(door.x,door.y,door.w,door.h);
+
+  // Vật phẩm
+  for(let it of items){
+    if(it.ok)continue;
+    ctx.beginPath();
+    ctx.arc(it.x,it.y,10,0,Math.PI*2);
+    ctx.fillStyle=level===3?'#aa00ff':level===5?'#ffea00':'#00e5ff';
+    ctx.fill();
+    if(level===3){
+      ctx.fillStyle='#fff';
+      ctx.font='bold 12px monospace';
+      ctx.textAlign='center';
+      ctx.textBaseline='middle';
+      ctx.fillText(it.n,it.x,it.y);
+    }
+  }
+
+  // Cầu lửa
+  for(let h of hazards){
+    ctx.beginPath();
+    ctx.arc(h.x,h.y,h.r,0,Math.PI*2);
+    ctx.fillStyle='#ff6d00';
+    ctx.fill();
+    ctx.strokeStyle='#ffd180';
+    ctx.lineWidth=2;
+    ctx.stroke();
+  }
+
+  // Quái vật
+  for(let m of monsters){
+    ctx.beginPath();
+    ctx.arc(m.x,m.y,m.r,0,Math.PI*2);
+    ctx.fillStyle='#ff1744';
+    ctx.fill();
+    ctx.fillStyle='#fff';
+    ctx.beginPath();
+    ctx.arc(m.x-4,m.y-3,2.5,0,Math.PI*2);
+    ctx.arc(m.x+4,m.y-3,2.5,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  // Người chơi
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+  ctx.fillStyle='#ffffff';
+  ctx.fill();
+  ctx.strokeStyle='#00e5ff';
+  ctx.lineWidth=2;
+  ctx.stroke();
+
+  // Thông báo chuyển màn
+  if(bannerTime>0){
+    bannerTime--;
+    ctx.save();
+    ctx.globalAlpha=Math.min(1,bannerTime/30);
+    ctx.fillStyle='rgba(0,0,0,0.75)';
+    ctx.fillRect(0,H/2-24,W,48);
+    ctx.fillStyle='#ffeb3b';
+    ctx.font='bold 15px monospace';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText(bannerMsg,W/2,H/2);
+    ctx.restore();
+  }
+
+  requestAnimationFrame(loop);
+}
 </script>
 </body>
 </html>
