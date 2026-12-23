@@ -3,45 +3,128 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Căn Phòng Bóng Tối</title>
+<title>Căn Phòng Bóng Tối - Bản Nâng Cấp</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
-body{background:#050505;color:#e0e0e0;font-family:monospace;overflow:hidden;display:flex;align-items:center;justify-content:center;height:100vh;touch-action:none}
-#ui{position:absolute;top:15px;left:15px;right:15px;display:flex;justify-content:space-between;z-index:10;font-size:18px;font-weight:bold;pointer-events:none}
-canvas{background:#0a0a0a;border:2px solid #333;display:block}
-#overlay{position:absolute;inset:0;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px;z-index:20}
-#overlay h1{color:#ff1744;font-size:2rem;margin-bottom:15px;text-shadow:0 0 12px #ff1744}
-#overlay p{max-width:400px;line-height:1.6;margin-bottom:22px;color:#ccc;font-size:1rem}
-button{background:#d50000;color:#fff;border:none;padding:15px 35px;font-size:1.2rem;font-weight:bold;border-radius:6px;cursor:pointer}
+body{background:#09090c;color:#e0e0e0;font-family:monospace;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;touch-action:none}
+#ui{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;z-index:10;font-size:15px;font-weight:bold;background:rgba(15,15,20,0.85);padding:8px 12px;border-radius:8px;border:1px solid #333}
+.stats{display:flex;gap:14px;pointer-events:none}
+#music-box{display:flex;align-items:center;gap:6px;color:#ff80ab}
+select{background:#1c1c24;color:#fff;border:1px solid #555;padding:4px 8px;border-radius:5px;font-family:inherit;font-size:13px;outline:none}
+canvas{background:#141418;border:2px solid #444;border-radius:6px;display:block;margin-top:40px}
+#overlay{position:absolute;inset:0;background:rgba(5,5,8,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px;z-index:20}
+#overlay h1{color:#ff1744;font-size:1.9rem;margin-bottom:12px;text-shadow:0 0 12px #ff1744}
+#overlay p{max-width:410px;line-height:1.6;margin-bottom:18px;color:#ccc;font-size:.95rem}
+.start-music{margin-bottom:20px;display:flex;align-items:center;gap:8px;font-size:1rem;color:#ffeb3b}
+button{background:#d50000;color:#fff;border:none;padding:14px 34px;font-size:1.15rem;font-weight:bold;border-radius:6px;cursor:pointer;box-shadow:0 0 15px rgba(213,0,0,.5)}
 </style>
 </head>
 <body>
 <div id="ui">
-  <div style="color:#00e5ff">🔑 Chìa khóa: <span id="keys">0</span>/3</div>
-  <div style="color:#ffeb3b">🔦 Pin: <span id="bat">100</span>%</div>
+  <div class="stats">
+    <div style="color:#00e5ff">🔑 <span id="keys">0</span>/3</div>
+    <div style="color:#ffeb3b">🔦 <span id="bat">100</span>%</div>
+  </div>
+  <div id="music-box">
+    <span>🎵 Nhạc:</span>
+    <select id="bgmSelect">
+      <option value="heartbeat">Nhịp tim hồi hộp</option>
+      <option value="wind">Gió rít hầm tối</option>
+      <option value="musicbox">Hộp nhạc ma quái</option>
+      <option value="off">Tắt nhạc nền</option>
+    </select>
+  </div>
 </div>
 <canvas id="c"></canvas>
 <div id="overlay">
   <h1 id="t">CĂN PHÒNG BÓNG TỐI</h1>
-  <p id="d">Chạm và kéo ngón tay trên màn hình để di chuyển.<br>Nhặt đủ <b>3 chìa khóa xanh</b> rồi chạy tới ô <b>Cửa Thoát Hiểm</b>.<br>⚠️ Tránh xa thực thể mắt đỏ!</p>
+  <p id="d">Chạm và kéo ngón tay để di chuyển.<br>Nhặt đủ <b>3 chìa khóa xanh</b> rồi chạy tới <b>Cửa Thoát Hiểm</b>.<br>Đã tăng độ sáng đèn pin giúp bạn nhìn rõ tường hơn!</p>
+  <div class="start-music">
+    <label for="startSelect">Chọn nhạc nền:</label>
+    <select id="startSelect">
+      <option value="heartbeat">Nhịp tim hồi hộp</option>
+      <option value="wind">Gió rít hầm tối</option>
+      <option value="musicbox">Hộp nhạc ma quái</option>
+      <option value="off">Tắt nhạc nền</option>
+    </select>
+  </div>
   <button id="btn">BẮT ĐẦU CHƠI</button>
 </div>
 <script>
-const c=document.getElementById('c'),ctx=c.getContext('2d'),ov=document.getElementById('overlay'),t=document.getElementById('t'),d=document.getElementById('d'),btn=document.getElementById('btn'),kEl=document.getElementById('keys'),bEl=document.getElementById('bat');
-let W,H,run=false,p,m,ks,door,walls,bat,got,target=null,kp={},ac;
-function resize(){W=c.width=Math.min(innerWidth-20,650);H=c.height=Math.min(innerHeight-20,650)}
+const c=document.getElementById('c'),ctx=c.getContext('2d'),ov=document.getElementById('overlay'),t=document.getElementById('t'),d=document.getElementById('d'),btn=document.getElementById('btn'),kEl=document.getElementById('keys'),bEl=document.getElementById('bat'),bgmSel=document.getElementById('bgmSelect'),startSel=document.getElementById('startSelect');
+let W,H,run=false,p,m,ks,door,walls,bat,got,target=null,kp={},ac,bgmTimer=null,noteIdx=0;
+
+startSel.addEventListener('change',()=>bgmSel.value=startSel.value);
+bgmSel.addEventListener('change',()=>{startSel.value=bgmSel.value;if(run)startBGM()});
+
+function resize(){W=c.width=Math.min(innerWidth-20,650);H=c.height=Math.min(innerHeight-85,620)}
 addEventListener('resize',resize);resize();
-function beep(f,tp,dur,v=0.15){try{if(!ac)ac=new(AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type=tp;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}catch(e){}}
-function init(){bat=100;got=0;kEl.innerText=0;bEl.innerText=100;p={x:45,y:45,r:10,s:2.7};m={x:W-55,y:H-55,r:14,s:1.5};door={x:W-45,y:30,w:32,h:32};walls=[{x:W*.25,y:0,w:15,h:H*.52},{x:W*.55,y:H*.48,w:15,h:H*.52},{x:W*.25,y:H*.75,w:W*.3,h:15},{x:W*.55,y:H*.22,w:W*.3,h:15}];ks=[{x:W*.12,y:H*.85,ok:0},{x:W*.42,y:H*.14,ok:0},{x:W*.85,y:H*.65,ok:0}]}
-function start(){init();ov.style.display='none';run=true;beep(110,'sawtooth',.5,.1);requestAnimationFrame(loop)}
-function over(win){run=false;ov.style.display='flex';if(win){beep(520,'sine',.5,.2);t.innerText='THOÁT HIỂM THÀNH CÔNG!';t.style.color='#00e676';d.innerText='Bạn đã thoát khỏi bóng tối an toàn!'}else{beep(65,'sawtooth',1,.3);t.innerText='BẠN ĐÃ BỊ BẮT...';t.style.color='#ff1744';d.innerText='Thực thể trong bóng tối đã tóm được bạn.'}btn.innerText='CHƠI LẠI'}
+
+function initAudio(){if(!ac)ac=new(AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume()}
+function beep(f,tp,dur,v=0.15){try{initAudio();const o=ac.createOscillator(),g=ac.createGain();o.type=tp;o.frequency.setValueAtTime(f,ac.currentTime);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}catch(e){}}
+
+function stopBGM(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}}
+function startBGM(){
+  stopBGM();
+  const mode=bgmSel.value;
+  if(mode==='off')return;
+  initAudio();
+  if(mode==='heartbeat'){
+    bgmTimer=setInterval(()=>{if(!run)return;beep(58,'sine',.18,.28);setTimeout(()=>beep(48,'sine',.22,.22),180)},950);
+  }else if(mode==='wind'){
+    bgmTimer=setInterval(()=>{if(!run)return;const f=75+Math.random()*35;beep(f,'sawtooth',1.4,.045)},1100);
+  }else if(mode==='musicbox'){
+    const notes=[659,523,587,493,523,440,415,493];
+    noteIdx=0;
+    bgmTimer=setInterval(()=>{if(!run)return;beep(notes[noteIdx%notes.length],'sine',.65,.11);noteIdx++},650);
+  }
+}
+
+function init(){bat=100;got=0;kEl.innerText=0;bEl.innerText=100;p={x:45,y:45,r:10,s:2.8};m={x:W-55,y:H-55,r:14,s:1.45};door={x:W-45,y:30,w:32,h:32};walls=[{x:W*.25,y:0,w:15,h:H*.52},{x:W*.55,y:H*.48,w:15,h:H*.52},{x:W*.25,y:H*.75,w:W*.3,h:15},{x:W*.55,y:H*.22,w:W*.3,h:15}];ks=[{x:W*.12,y:H*.85,ok:0},{x:W*.42,y:H*.14,ok:0},{x:W*.85,y:H*.65,ok:0}]}
+function start(){init();ov.style.display='none';run=true;startBGM();requestAnimationFrame(loop)}
+function over(win){run=false;stopBGM();ov.style.display='flex';if(win){beep(520,'sine',.5,.22);t.innerText='THOÁT HIỂM THÀNH CÔNG!';t.style.color='#00e676';d.innerText='Bạn đã mở cửa và thoát khỏi bóng tối an toàn!'}else{beep(65,'sawtooth',1,.3);t.innerText='BẠN ĐÃ BỊ BẮT...';t.style.color='#ff1744';d.innerText='Thực thể trong bóng tối đã tóm được bạn.'}btn.innerText='CHƠI LẠI'}
+
 btn.addEventListener('click',start);btn.addEventListener('touchstart',e=>{e.preventDefault();start()});
 addEventListener('keydown',e=>kp[e.key.toLowerCase()]=1);addEventListener('keyup',e=>kp[e.key.toLowerCase()]=0);
 function setT(e){const r=c.getBoundingClientRect(),pt=e.touches?e.touches[0]:e;target={x:pt.clientX-r.left,y:pt.clientY-r.top}}
 c.addEventListener('touchstart',e=>{e.preventDefault();setT(e)});c.addEventListener('touchmove',e=>{e.preventDefault();setT(e)});c.addEventListener('touchend',()=>target=null);
 c.addEventListener('mousedown',setT);c.addEventListener('mousemove',e=>{if(e.buttons)setT(e)});c.addEventListener('mouseup',()=>target=null);
+
 function hit(nx,ny,r){if(nx-r<0||nx+r>W||ny-r<0||ny+r>H)return 1;for(let w of walls)if(nx+r>w.x&&nx-r<w.x+w.w&&ny+r>w.y&&ny-r<w.y+w.h)return 1;return 0}
-function loop(){if(!run)return;let dx=0,dy=0;if(kp['arrowup']||kp['w'])dy--;if(kp['arrowdown']||kp['s'])dy++;if(kp['arrowleft']||kp['a'])dx--;if(kp['arrowright']||kp['d'])dx++;if(target){let tx=target.x-p.x,ty=target.y-p.y,dist=Math.hypot(tx,ty);if(dist>5){dx=tx/dist;dy=ty/dist}}else if(dx||dy){let l=Math.hypot(dx,dy);dx/=l;dy/=l}if(!hit(p.x+dx*p.s,p.y,p.r))p.x+=dx*p.s;if(!hit(p.x,p.y+dy*p.s,p.r))p.y+=dy*p.s;bat=Math.max(15,bat-.025);bEl.innerText=Math.ceil(bat);let mdx=p.x-m.x,mdy=p.y-m.y,md=Math.hypot(mdx,mdy),ms=m.s+got*.22;if(md>0){m.x+=mdx/md*ms;m.y+=mdy/md*ms}if(md<p.r+m.r-2)return over(0);for(let k of ks)if(!k.ok&&Math.hypot(p.x-k.x,p.y-k.y)<p.r+12){k.ok=1;got++;kEl.innerText=got;bat=Math.min(100,bat+20);beep(680,'triangle',.25,.2)}if(p.x+p.r>door.x&&p.x-p.r<door.x+door.w&&p.y+p.r>door.y&&p.y-p.r<door.y+door.h&&got>=3)return over(1);ctx.fillStyle='#121212';ctx.fillRect(0,0,W,H);ctx.fillStyle='#2a2a2a';for(let w of walls)ctx.fillRect(w.x,w.y,w.w,w.h);ctx.fillStyle=got>=3?'#00e676':'#5d4037';ctx.fillRect(door.x,door.y,door.w,door.h);ctx.strokeStyle='#fff';ctx.strokeRect(door.x,door.y,door.w,door.h);for(let k of ks)if(!k.ok){ctx.beginPath();ctx.arc(k.x,k.y,7,0,7);ctx.fillStyle='#00e5ff';ctx.fill()}ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fillStyle='#fff';ctx.fill();const lr=65+bat*1.1,g=ctx.createRadialGradient(p.x,p.y,15,p.x,p.y,lr);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.7,'rgba(0,0,0,.85)');g.addColorStop(1,'rgba(0,0,0,.99)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.fillStyle='#ff1744';ctx.fillRect(m.x-5,m.y-3,3,3);ctx.fillRect(m.x+2,m.y-3,3,3);requestAnimationFrame(loop)}
+
+function loop(){
+  if(!run)return;
+  let dx=0,dy=0;
+  if(kp['arrowup']||kp['w'])dy--;if(kp['arrowdown']||kp['s'])dy++;if(kp['arrowleft']||kp['a'])dx--;if(kp['arrowright']||kp['d'])dx++;
+  if(target){let tx=target.x-p.x,ty=target.y-p.y,dist=Math.hypot(tx,ty);if(dist>5){dx=tx/dist;dy=ty/dist}}else if(dx||dy){let l=Math.hypot(dx,dy);dx/=l;dy/=l}
+  if(!hit(p.x+dx*p.s,p.y,p.r))p.x+=dx*p.s;
+  if(!hit(p.x,p.y+dy*p.s,p.r))p.y+=dy*p.s;
+
+  bat=Math.max(30,bat-.02);bEl.innerText=Math.ceil(bat);
+  let mdx=p.x-m.x,mdy=p.y-m.y,md=Math.hypot(mdx,mdy),ms=m.s+got*.2;
+  if(md>0){m.x+=mdx/md*ms;m.y+=mdy/md*ms}
+  if(md<p.r+m.r-2)return over(0);
+
+  for(let k of ks)if(!k.ok&&Math.hypot(p.x-k.x,p.y-k.y)<p.r+13){k.ok=1;got++;kEl.innerText=got;bat=Math.min(100,bat+25);beep(680,'triangle',.25,.2)}
+  if(p.x+p.r>door.x&&p.x-p.r<door.x+door.w&&p.y+p.r>door.y&&p.y-p.r<door.y+door.h&&got>=3)return over(1);
+
+  ctx.fillStyle='#1c1c24';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#454558';ctx.strokeStyle='#787896';ctx.lineWidth=1.5;
+  for(let w of walls){ctx.fillRect(w.x,w.y,w.w,w.h);ctx.strokeRect(w.x,w.y,w.w,w.h)}
+
+  ctx.fillStyle=got>=3?'#00e676':'#795548';ctx.fillRect(door.x,door.y,door.w,door.h);ctx.strokeStyle='#fff';ctx.strokeRect(door.x,door.y,door.w,door.h);
+  for(let k of ks)if(!k.ok){ctx.beginPath();ctx.arc(k.x,k.y,8,0,7);ctx.fillStyle='#00e5ff';ctx.fill()}
+  ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fillStyle='#fff';ctx.fill();
+
+  const lr=125+bat*1.6,g=ctx.createRadialGradient(p.x,p.y,30,p.x,p.y,lr);
+  g.addColorStop(0,'rgba(0,0,0,0)');
+  g.addColorStop(.75,'rgba(0,0,0,.45)');
+  g.addColorStop(1,'rgba(0,0,0,.72)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+
+  ctx.fillStyle='#ff1744';ctx.fillRect(m.x-5,m.y-3,3.5,3.5);ctx.fillRect(m.x+2,m.y-3,3.5,3.5);
+  requestAnimationFrame(loop);
+}
 </script>
 </body>
 </html>
