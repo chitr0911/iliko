@@ -2,186 +2,86 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Căn Phòng Bóng Tối - 5 Màn Thử Thách</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
-body{background:#0e0e13;color:#e0e0e0;font-family:monospace;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;touch-action:none}
-#ui{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;z-index:10;font-size:14px;font-weight:bold;background:rgba(20,20,28,0.92);padding:8px 12px;border-radius:8px;border:1px solid #444}
+body{background:#121218;color:#eee;font-family:monospace;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;touch-action:none}
+#ui{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;z-index:10;font-size:14px;font-weight:bold;background:rgba(24,24,34,.95);padding:8px 12px;border-radius:8px;border:1px solid #555}
 .stats{display:flex;gap:12px;align-items:center}
-#obj-text{color:#00e5ff}
-#lvl-text{color:#ffeb3b}
-select,input{background:#1e1e28;color:#fff;border:1px solid #666;padding:6px 10px;border-radius:5px;font-family:inherit;font-size:14px;outline:none}
+select,input{background:#222230;color:#fff;border:1px solid #777;padding:6px 10px;border-radius:5px;font-family:inherit;font-size:14px;outline:none}
 input{width:220px;text-align:center;font-size:16px;margin-bottom:12px;border-color:#ff5252}
-canvas{background:#23232e;border:2px solid #555;border-radius:6px;display:block;margin-top:42px}
-.modal{position:absolute;inset:0;background:rgba(8,8,12,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:20}
-.modal h1{color:#ff1744;font-size:1.75rem;margin-bottom:10px;text-shadow:0 0 10px #ff1744}
-.modal p{max-width:420px;line-height:1.5;margin-bottom:15px;color:#ccc;font-size:.92rem}
-.row{display:flex;gap:10px;align-items:center;margin-bottom:15px;flex-wrap:wrap;justify-content:center}
+canvas{background:#2a2a38;border:2px solid #666;border-radius:6px;display:block;margin-top:42px}
+.modal{position:absolute;inset:0;background:rgba(10,10,16,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:20}
+.modal h1{color:#ff1744;font-size:1.7rem;margin-bottom:10px;text-shadow:0 0 10px #ff1744}
+.modal p{max-width:420px;line-height:1.5;margin-bottom:14px;color:#ddd;font-size:.92rem}
+.row{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap;justify-content:center}
 button{background:#d50000;color:#fff;border:none;padding:12px 24px;font-size:1rem;font-weight:bold;border-radius:6px;cursor:pointer}
-button.sec{background:#2e2e3d;border:1px solid #666}
+button.sec{background:#343446;border:1px solid #777}
 table{width:100%;max-width:400px;border-collapse:collapse;margin:12px 0;font-size:.9rem}
-th,td{border:1px solid #444;padding:7px;text-align:center}
-th{background:#252533;color:#ffeb3b}
+th,td{border:1px solid #555;padding:7px;text-align:center}
+th{background:#2a2a3a;color:#ffeb3b}
 </style>
 </head>
 <body>
 <div id="ui">
+  <div class="stats"><span id="lvl-text" style="color:#ffeb3b">Màn 1/5</span><span id="obj-text" style="color:#00e5ff">🔑 0/3</span></div>
   <div class="stats">
-    <span id="lvl-text">Màn 1/5</span>
-    <span id="obj-text">🔑 0/3</span>
-  </div>
-  <div class="stats">
-    <select id="bgmSelect">
-      <option value="heartbeat">🎵 Nhịp tim</option>
-      <option value="wind">🎵 Gió rít</option>
-      <option value="musicbox">🎵 Hộp nhạc</option>
-      <option value="off">🔇 Tắt nhạc</option>
-    </select>
+    <select id="bgmSelect"><option value="heartbeat">🎵 Nhịp tim</option><option value="wind">🎵 Gió rít</option><option value="musicbox">🎵 Hộp nhạc</option><option value="off">🔇 Tắt nhạc</option></select>
     <button class="sec" style="padding:5px 10px;font-size:13px" onclick="openRecords()">🏆 Kỷ Lục</button>
   </div>
 </div>
-
 <canvas id="c"></canvas>
-
-<!-- Màn hình Menu chính -->
 <div id="menuModal" class="modal">
   <h1 id="titleTxt">CĂN PHÒNG BÓNG TỐI</h1>
-  <p id="descTxt">Chinh phục <b>5 màn chơi</b> với 5 thử thách khác nhau!<br>Chạm kéo ngón tay (hoặc phím mũi tên/WASD) để di chuyển.</p>
+  <p id="descTxt">Chinh phục <b>5 màn chơi</b> với 5 luật chơi khác nhau!<br>Chạm kéo ngón tay (hoặc mũi tên/WASD) để di chuyển.</p>
   <input type="text" id="nickInput" maxlength="15" placeholder="Nhập Nickname của bạn...">
   <div class="row">
     <label style="color:#ffeb3b">Nhạc nền:</label>
-    <select id="startSelect">
-      <option value="heartbeat">Nhịp tim hồi hộp</option>
-      <option value="wind">Gió rít hầm tối</option>
-      <option value="musicbox">Hộp nhạc ma quái</option>
-      <option value="off">Tắt nhạc nền</option>
-    </select>
+    <select id="startSelect"><option value="heartbeat">Nhịp tim hồi hộp</option><option value="wind">Gió rít hầm tối</option><option value="musicbox">Hộp nhạc ma quái</option><option value="off">Tắt nhạc nền</option></select>
   </div>
   <div class="row">
     <button onclick="startNewGame()">BẮT ĐẦU CHƠI</button>
     <button class="sec" onclick="openRecords()">🏆 XEM KỶ LỤC</button>
   </div>
 </div>
-
-<!-- Màn hình Bảng Kỷ Lục -->
 <div id="recModal" class="modal" style="display:none">
   <h1 style="color:#ffeb3b">🏆 BẢNG KỶ LỤC NGƯỜI CHƠI</h1>
-  <p>Xếp hạng theo màn cao nhất đạt được và thời gian hoàn thành nhanh nhất.</p>
-  <table>
-    <thead><tr><th>Hạng</th><th>Nickname</th><th>Màn</th><th>Thời gian</th></tr></thead>
-    <tbody id="recBody"></tbody>
-  </table>
+  <p>Xếp hạng theo màn cao nhất và thời gian nhanh nhất.</p>
+  <table><thead><tr><th>Hạng</th><th>Nickname</th><th>Màn</th><th>Thời gian</th></tr></thead><tbody id="recBody"></tbody></table>
   <button onclick="closeRecords()">QUAY LẠI</button>
 </div>
-
 <script>
-const c=document.getElementById('c'),ctx=c.getContext('2d'),menuM=document.getElementById('menuModal'),recM=document.getElementById('recModal');
-const lvlEl=document.getElementById('lvl-text'),objEl=document.getElementById('obj-text'),nickIn=document.getElementById('nickInput');
-const bgmSel=document.getElementById('bgmSelect'),startSel=document.getElementById('startSelect');
-
-let W,H,run=false,level=1,nick='',startTime=0,lvlTimer=0;
-let p,monsters=[],items=[],hazards=[],walls=[],door,doorOpen=false,seqNeed=1;
-let target=null,kp={},ac,bgmTimer=null,noteIdx=0,bannerMsg='',bannerTime=0;
-
+const c=document.getElementById('c'),ctx=c.getContext('2d'),menuM=document.getElementById('menuModal'),recM=document.getElementById('recModal'),lvlEl=document.getElementById('lvl-text'),objEl=document.getElementById('obj-text'),nickIn=document.getElementById('nickInput'),bgmSel=document.getElementById('bgmSelect'),startSel=document.getElementById('startSelect');
+let W,H,run=false,level=1,nick='',startTime=0,lvlTimer=0,p,monsters=[],items=[],hazards=[],walls=[],door,doorOpen=false,seqNeed=1,target=null,kp={},ac,bgmTimer=null,noteIdx=0,bannerMsg='',bannerTime=0;
 nickIn.value=localStorage.getItem('iliko_last_nick')||'';
-startSel.addEventListener('change',()=>bgmSel.value=startSel.value);
-bgmSel.addEventListener('change',()=>{startSel.value=bgmSel.value;if(run)startBGM()});
-
+startSel.onchange=()=>bgmSel.value=startSel.value;
+bgmSel.onchange=()=>{startSel.value=bgmSel.value;if(run)startBGM()};
 function resize(){W=c.width=Math.min(innerWidth-20,650);H=c.height=Math.min(innerHeight-85,610)}
-addEventListener('resize',resize);resize();
-
+onresize=resize;resize();
 function initAudio(){if(!ac)ac=new(AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume()}
-function beep(f,tp,dur,v=0.15){try{initAudio();const o=ac.createOscillator(),g=ac.createGain();o.type=tp;o.frequency.setValueAtTime(f,ac.currentTime);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}catch(e){}}
-
+function beep(f,tp,dur,v=0.15){try{initAudio();const o=ac.createOscillator(),g=ac.createGain();o.type=tp;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}catch(e){}}
 function stopBGM(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}}
-function startBGM(){
-  stopBGM();const mode=bgmSel.value;if(mode==='off')return;initAudio();
-  if(mode==='heartbeat')bgmTimer=setInterval(()=>{if(!run)return;beep(60,'sine',.18,.26);setTimeout(()=>beep(50,'sine',.22,.2),180)},920);
-  else if(mode==='wind')bgmTimer=setInterval(()=>{if(!run)return;beep(75+Math.random()*35,'sawtooth',1.4,.045)},1100);
-  else if(mode==='musicbox'){const ns=[659,523,587,493,523,440,415,493];noteIdx=0;bgmTimer=setInterval(()=>{if(!run)return;beep(ns[noteIdx%ns.length],'sine',.65,.11);noteIdx++},650)}
-}
-
+function startBGM(){stopBGM();const m=bgmSel.value;if(m==='off')return;initAudio();if(m==='heartbeat')bgmTimer=setInterval(()=>{if(run){beep(60,'sine',.18,.26);setTimeout(()=>beep(50,'sine',.22,.2),180)}},920);else if(m==='wind')bgmTimer=setInterval(()=>{if(run)beep(75+Math.random()*35,'sawtooth',1.4,.045)},1100);else if(m==='musicbox'){const ns=[659,523,587,493,523,440,415,493];noteIdx=0;bgmTimer=setInterval(()=>{if(run){beep(ns[noteIdx%ns.length],'sine',.65,.11);noteIdx++}},650)}}
 function showBanner(msg){bannerMsg=msg;bannerTime=130}
-
 function setupLevel(lvl){
-  level=lvl;target=null;doorOpen=false;items=[];hazards=[];monsters=[];
-  p={x:45,y:45,r:10,s:3.1};
-  door={x:W-48,y:32,w:34,h:34};
-  lvlEl.innerText=`Màn ${lvl}/5`;
-
-  if(lvl===1){
-    walls=[{x:W*.26,y:0,w:15,h:H*.5},{x:W*.56,y:H*.5,w:15,h:H*.5},{x:W*.26,y:H*.75,w:W*.3,h:15},{x:W*.56,y:H*.22,w:W*.28,h:15}];
-    monsters=[{x:W-60,y:H-60,r:14,s:1.45}];
-    items=[{x:W*.12,y:H*.85,ok:0},{x:W*.42,y:H*.14,ok:0},{x:W*.85,y:H*.65,ok:0}];
-    objEl.innerText='🔑 Tìm 3 chìa khóa';
-    showBanner('MÀN 1: TÌM 3 CHÌA KHÓA XANH');
-  }else if(lvl===2){
-    walls=[{x:W*.3,y:H*.25,w:15,h:H*.5},{x:W*.68,y:H*.25,w:15,h:H*.5}];
-    monsters=[{x:W-55,y:H-55,r:14,s:1.75},{x:55,y:H-55,r:14,s:1.55}];
-    lvlTimer=22;
-    objEl.innerText='⏳ Sống sót: 22s';
-    showBanner('MÀN 2: SINH TỒN 22 GIÂY TRƯỚC 2 QUÁI VẬT');
-  }else if(lvl===3){
-    walls=[{x:W*.48,y:H*.2,w:15,h:H*.6},{x:W*.2,y:H*.48,w:H*.6,h:15}];
-    monsters=[{x:W-55,y:H-55,r:14,s:1.7},{x:W*.5,y:H-45,r:14,s:1.5}];
-    seqNeed=1;
-    items=[{x:W*.82,y:H*.18,n:1,ok:0},{x:W*.15,y:H*.82,n:2,ok:0},{x:W*.82,y:H*.82,n:3,ok:0},{x:W*.32,y:H*.32,n:4,ok:0}];
-    objEl.innerText='🔮 Ấn ký: 1 → 4';
-    showBanner('MÀN 3: CHẠM 4 ẤN KÝ TÍM THEO THỨ TỰ 1-2-3-4');
-  }else if(lvl===4){
-    walls=[{x:W*.35,y:0,w:15,h:H*.42},{x:W*.65,y:H*.58,w:15,h:H*.42}];
-    monsters=[{x:W-60,y:H-60,r:14,s:1.75}];
-    doorOpen=true;
-    for(let i=0;i<5;i++)hazards.push({x:W*.2+i*(W*.15),y:H*.5,r:9,vx:0,vy:(i%2===0?3.4:-3.4)});
-    objEl.innerText='🔥 Né bão lửa tới cửa!';
-    showBanner('MÀN 4: VƯỢT BÃO CẦU LỬA CHẠM CỬA XANH');
-  }else if(lvl===5){
-    walls=[{x:W*.28,y:H*.22,w:15,h:H*.56},{x:W*.7,y:H*.22,w:15,h:H*.56}];
-    monsters=[{x:W-55,y:H-55,r:14,s:1.9},{x:55,y:H-55,r:14,s:1.7}];
-    items=[{x:W*.14,y:H*.85,ok:0},{x:W*.5,y:H*.5,ok:0},{x:W*.85,y:H*.85,ok:0}];
-    for(let i=0;i<3;i++)hazards.push({x:W*.5,y:H*.2+i*(H*.3),r:9,vx:(i%2===0?3.8:-3.8),vy:0});
-    objEl.innerText='💎 Ngọc cuối: 0/3';
-    showBanner('MÀN 5 (CUỐI): GOM 3 NGỌC & PHÁ ĐẢO!');
-  }
+  level=lvl;target=null;doorOpen=false;items=[];hazards=[];monsters=[];p={x:45,y:45,r:10,s:3.1};door={x:W-48,y:32,w:34,h:34};lvlEl.innerText=`Màn ${lvl}/5`;
+  if(lvl===1){walls=[{x:W*.26,y:0,w:15,h:H*.5},{x:W*.56,y:H*.5,w:15,h:H*.5},{x:W*.26,y:H*.75,w:W*.3,h:15},{x:W*.56,y:H*.22,w:W*.28,h:15}];monsters=[{x:W-60,y:H-60,r:14,s:1.45}];items=[{x:W*.12,y:H*.85,ok:0},{x:W*.42,y:H*.14,ok:0},{x:W*.85,y:H*.65,ok:0}];objEl.innerText='🔑 Tìm 3 chìa khóa';showBanner('MÀN 1: TÌM 3 CHÌA KHÓA XANH')}
+  else if(lvl===2){walls=[{x:W*.3,y:H*.25,w:15,h:H*.5},{x:W*.68,y:H*.25,w:15,h:H*.5}];monsters=[{x:W-55,y:H-55,r:14,s:1.75},{x:55,y:H-55,r:14,s:1.55}];lvlTimer=22;objEl.innerText='⏳ Sống sót: 22s';showBanner('MÀN 2: SINH TỒN 22 GIÂY TRƯỚC 2 QUÁI VẬT')}
+  else if(lvl===3){walls=[{x:W*.48,y:H*.2,w:15,h:H*.6},{x:W*.2,y:H*.48,w:W*.6,h:15}];monsters=[{x:W-55,y:H-55,r:14,s:1.7},{x:W*.5,y:H-45,r:14,s:1.5}];seqNeed=1;items=[{x:W*.82,y:H*.18,n:1,ok:0},{x:W*.15,y:H*.82,n:2,ok:0},{x:W*.82,y:H*.82,n:3,ok:0},{x:W*.32,y:H*.32,n:4,ok:0}];objEl.innerText='🔮 Ấn ký: 1 → 4';showBanner('MÀN 3: CHẠM 4 ẤN KÝ TÍM THEO THỨ TỰ 1-2-3-4')}
+  else if(lvl===4){walls=[{x:W*.35,y:0,w:15,h:H*.42},{x:W*.65,y:H*.58,w:15,h:H*.42}];monsters=[{x:W-60,y:H-60,r:14,s:1.75}];doorOpen=true;for(let i=0;i<5;i++)hazards.push({x:W*.2+i*(W*.15),y:H*.5,r:9,vx:0,vy:(i%2===0?3.4:-3.4)});objEl.innerText='🔥 Né bão lửa tới cửa!';showBanner('MÀN 4: VƯỢT BÃO CẦU LỬA CHẠM CỬA XANH')}
+  else if(lvl===5){walls=[{x:W*.28,y:H*.22,w:15,h:H*.56},{x:W*.7,y:H*.22,w:15,h:H*.56}];monsters=[{x:W-55,y:H-55,r:14,s:1.9},{x:55,y:H-55,r:14,s:1.7}];items=[{x:W*.14,y:H*.85,ok:0},{x:W*.5,y:H*.5,ok:0},{x:W*.85,y:H*.85,ok:0}];for(let i=0;i<3;i++)hazards.push({x:W*.5,y:H*.2+i*(H*.3),r:9,vx:(i%2===0?3.8:-3.8),vy:0});objEl.innerText='💎 Ngọc cuối: 0/3';showBanner('MÀN 5 (CUỐI): GOM 3 NGỌC & PHÁ ĐẢO!')}
 }
-
-function startNewGame(){
-  const val=nickIn.value.trim();
-  if(!val){alert('Vui lòng nhập Nickname của bạn trước khi chơi!');nickIn.focus();return}
-  nick=val;localStorage.setItem('iliko_last_nick',nick);
-  menuM.style.display='none';recM.style.display='none';
-  startTime=Date.now();run=true;startBGM();
-  setupLevel(1);requestAnimationFrame(loop);
-}
-
-function saveRecord(maxLvl){
-  const sec=((Date.now()-startTime)/1000).toFixed(1);
-  let recs=JSON.parse(localStorage.getItem('iliko_records')||'[]');
-  recs.push({nick:nick,lvl:maxLvl,time:parseFloat(sec)});
-  recs.sort((a,b)=>b.lvl-a.lvl||a.time-b.time);
-  localStorage.setItem('iliko_records',JSON.stringify(recs.slice(0,8)));
-}
-
-function openRecords(){
-  const tbody=document.getElementById('recBody');tbody.innerHTML='';
-  const recs=JSON.parse(localStorage.getItem('iliko_records')||'[]');
-  if(!recs.length)tbody.innerHTML='<tr><td colspan="4">Chưa có kỷ lục nào. Hãy là người đầu tiên!</td></tr>';
-  else recs.forEach((r,i)=>tbody.innerHTML+=`<tr><td>#${i+1}</td><td>${r.nick}</td><td>Màn ${r.lvl}/5</td><td>${r.time}s</td></tr>`);
-  recM.style.display='flex';
-}
+function startNewGame(){const v=nickIn.value.trim();if(!v){alert('Vui lòng nhập Nickname của bạn trước khi chơi!');nickIn.focus();return}nick=v;localStorage.setItem('iliko_last_nick',nick);menuM.style.display='none';recM.style.display='none';startTime=Date.now();run=true;startBGM();setupLevel(1);requestAnimationFrame(loop)}
+function saveRecord(maxLvl){const sec=((Date.now()-startTime)/1000).toFixed(1);let r=JSON.parse(localStorage.getItem('iliko_records')||'[]');r.push({nick:nick,lvl:maxLvl,time:parseFloat(sec)});r.sort((a,b)=>b.lvl-a.lvl||a.time-b.time);localStorage.setItem('iliko_records',JSON.stringify(r.slice(0,8)))}
+function openRecords(){const tb=document.getElementById('recBody');tb.innerHTML='';const r=JSON.parse(localStorage.getItem('iliko_records')||'[]');if(!r.length)tb.innerHTML='<tr><td colspan="4">Chưa có kỷ lục nào. Hãy là người đầu tiên!</td></tr>';else r.forEach((x,i)=>tb.innerHTML+=`<tr><td>#${i+1}</td><td>${x.nick}</td><td>Màn ${x.lvl}/5</td><td>${x.time}s</td></tr>`);recM.style.display='flex'}
 function closeRecords(){recM.style.display='none'}
-
-function finishGame(win){
-  run=false;stopBGM();
-  saveRecord(win?5:level);
-  const totalSec=((Date.now()-startTime)/1000).toFixed(1);
-  document.getElementById('titleTxt').innerText=win?'🎉 PHÁ ĐẢO CẢ 5 MÀN!':'💀 BẠN ĐÃ BỊ HẠ GỤC!';
-  document.getElementById('titleTxt').style.color=win?'#00e676':'#ff1744';
-  document.getElementById('descTxt').innerHTML=win
-    ?`Chúc mừng <b>${nick}</b> đã vượt qua toàn bộ 5 thử thách trong <b>${totalSec} giây</b>!`
-    :`<b>${nick}</b> dừng chân tại <b>Màn ${level}/5</b> (${totalSec}s). Thành tích đã được lưu vào Bảng Kỷ Lục!`;
-  menuM.style.display='flex';
-}
-
-addEventListener('keydown',e=>kp[e.key.toLowerCase()]=1);addEventListener('keyup',e=>kp[e.key.toLowerCase()]=0);
+function finishGame(win){run=false;stopBGM();saveRecord(win?5:level);const s=((Date.now()-startTime)/1000).toFixed(1);document.getElementById('titleTxt').innerText=win?'🎉 PHÁ ĐẢO CẢ 5 MÀN!':'💀 BẠN ĐÃ BỊ HẠ GỤC!';document.getElementById('titleTxt').style.color=win?'#00e676':'#ff1744';document.getElementById('descTxt').innerHTML=win?`Chúc mừng <b>${nick}</b> đã vượt qua toàn bộ 5 thử thách trong <b>${s} giây</b>!`:`<b>${nick}</b> dừng chân tại <b>Màn ${level}/5</b> (${s}s). Thành tích đã lưu vào Bảng Kỷ Lục!`;menuM.style.display='flex'}
+onkeydown=e=>kp[e.key.toLowerCase()]=1;onkeyup=e=>kp[e.key.toLowerCase()]=0;
+function setT(e){const r=c.getBoundingClientRect(),pt=e.touches?e.touches[0]:e;target={x:pt.clientX-r.left,y:pt.clientY-r.top}}
+c.ontouchstart=e=>{e.preventDefault();setT(e)};c.ontouchmove=e=>{e.preventDefault();setT(e)};c.ontouchend=()=>target=null;
+c.onmousedown=setT;c.onmousemove=e=>{if(e.buttons)setT(e)};c.onmouseup=()=>target=null;
+function hit(nx,ny,r){if(nx-r<0||nx+r>W||ny-r<0||ny+r>H)return 1;for(let w of walls)if(nx+r>w.x&&nx-r<w.x+w.w&&ny+r>w.y&&ny-r<w.y+w.h)return 1;return 0}
+function loop(){
+  if(!run)return;let dx=0,dy=0;
+  if(kp['arrowup']||kp['w'])dy--;if(kp['arrowdown']||kp['s'])dy++;if(kp['arrowleft']||kp['a'])dx--;if(kp['arrowright']||kp['d'])dx++;
